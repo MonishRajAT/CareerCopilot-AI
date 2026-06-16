@@ -1,0 +1,16 @@
+langchain
+langchain-community
+langchain-core
+faiss-cpu
+sentence-transformers
+pypdf
+python-dotenv
+groq
+streamlit
+tiktoken
+numpy 
+pandas
+config
+pymupdf
+pytesseract
+pillow

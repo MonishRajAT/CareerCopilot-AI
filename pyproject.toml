@@ -1,0 +1,25 @@
+[project]
+name = "resume-rag-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "config>=0.5.1",
+    "faiss-cpu>=1.14.2",
+    "groq>=1.4.0",
+    "langchain>=1.3.7",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.4.6",
+    "langchain-text-splitters>=1.1.2",
+    "numpy>=2.4.6",
+    "pandas>=3.0.3",
+    "pillow>=12.2.0",
+    "pymupdf>=1.27.2.3",
+    "pypdf>=6.13.2",
+    "pytesseract>=0.3.13",
+    "python-dotenv>=1.2.2",
+    "sentence-transformers>=5.5.1",
+    "streamlit>=1.58.0",
+    "tiktoken>=0.13.0",
+]

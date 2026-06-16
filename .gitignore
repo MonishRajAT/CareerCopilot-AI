@@ -1,0 +1,14 @@
+.venv/
+temp/
+
+__pycache__/
+*.pyc
+
+.env
+
+data/resumes/
+data/jds/
+
+.faiss
+
+.DS_Store
