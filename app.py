@@ -1,392 +1,595 @@
+# IMPORTS
 import streamlit as st
 import os
-from src.services.career_copilot import CareerCopilot
+import re
 
-# Page config
+from src.services.career_copilot import CareerCopilot
+from ui.styles import load_css
+from ui.components import (render_sidebar)
+from ui.sections import (hero_section, footer)
+from ui.cards import (kpi_card, feature_card, upload_card)
+from ui.charts import (score_card)
+
+# PAGE CONFIG
 st.set_page_config(
-    page_title = "CareerCopilot AI",
-    page_icon = "🚀",
-    layout = "wide"
+    page_title="CareerCopilot AI",
+    page_icon="🚀",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Session State
+# LOAD CSS
+load_css()
+
+# SESSION STATE
 if "results" not in st.session_state:
     st.session_state.results = None
 
-# Temp directory 
+if "analysis_complete" not in st.session_state:
+    st.session_state.analysis_complete = False
+
+# TEMP DIRECTORY
 os.makedirs(
     "temp",
-    exist_ok = True
+    exist_ok=True
 )
 
-# Sidebar
-st.sidebar.title(
-    "🚀 CareerCopilot AI"
-)
-st.sidebar.caption("AI-powered career Intelligence")
+# SIDEBAR
+page = render_sidebar()
 
-page = st.sidebar.radio(
-    "Navigate",
-    [
-        "🏠 Home",
-        "📄 Resume Analysis",
-        "🎯 Skill Gap Analysis",
-        "💼 Interview Preparation",
-        "🛣️ Learning Roadmap"
-    ]
-)
-st.sidebar.markdown("---")
+# FILE STATES
+resume_uploaded = False
+jd_uploaded = False
 
-resume_file = st.sidebar.file_uploader(
-    "📄 Upload Resume",
-    type = ['pdf']
-)
-jd_file = st.sidebar.file_uploader(
-    "📋 Upload Job Description",
-    type = ['pdf']
-)
-analyze = st.sidebar.button(
-    "⚡ Analyze Candidate",
-    use_container_width = True
-)
-st.sidebar.markdown("---")
+# PLACEHOLDER VARIABLES
+resume_file = None
+jd_file = None
 
-st.sidebar.info(
-    """
-    CareerCopilot AI uses
-    Retrieval-Augmented Generation (RAG),
-    Vector Search, and LLMs to analyze
-    resumes against job descriptions.
-    """
-)
-st.sidebar.markdown("---")
-st.sidebar.subheader("📊 Status")
-st.sidebar.write(
-    f"Resume: {'✅' if resume_file else '❌'}"
-)
-st.sidebar.write(
-    f"JD: {'✅' if jd_file else '❌'}"
-)
 
-# Analysis Engine
-if analyze and (not resume_file or not jd_file):
-    st.sidebar.error("Please upload both Resume and JD.")
+# DASHBOARD PAGE
+if page == "🏠 Dashboard":
 
-elif analyze and resume_file and jd_file:
-    resume_path = (f"temp/{resume_file.name}")
-    jd_path = (f"temp/{jd_file.name}")
+    # HERO SECTION
+    hero_section()
+    st.write("")
 
-    with open(resume_path, "wb") as f:
-        f.write(resume_file.getbuffer())
-
-    with open(jd_path, "wb") as f:
-        f.write(jd_file.getbuffer())
-
-    try:
-        with st.spinner("🤖 AI is analyzing candidate..."):
-            copilot = CareerCopilot(
-                resume_path,
-                jd_path
-            )
-            results = (
-                copilot.run_analysis()
-            )
-            st.session_state.results = (
-                results
-            )
-        st.toast(
-            "Analysis Completed Successfully!"
-        )
-    except Exception as e:
-        st.error(
-            f"Analysis Failed: {str(e)}"
-        )
-
-# Main Header
-st.markdown(
-    """
-    <h1 style='text-align:center;'>
-        🚀 CareerCopilot AI
-    </h1>
-    """,
-    unsafe_allow_html=True
-)
-st.markdown(
-    """
-    <p style='text-align:center;'>
-        AI-Powered Resume Intelligence Platform
-    </p>
-    """,
-    unsafe_allow_html=True
-)
-st.markdown("---")
-
-# Home Page
-if page == "🏠 Home":
-    st.subheader("🏠 Welcome to CareerCopilot AI")
-    with st.container(border=True):
-        st.success(
-            """
-            ## Welcome
-
-            CareerCopilot AI helps candidates analyze resumes,
-            compare job descriptions, identify skill gaps,
-            generate interview questions and build learning roadmaps.
-
-            Upload your documents from the sidebar to begin.
-            """
-        )
-
+    # UPLOAD SECTION
     st.markdown(
-        """
-        ### 📌 About This Project
-
-        CareerCopilot AI is an intelligent
-        Resume and Job Description Analysis System
-        built using:
-
-        - Retrieval-Augmented Generation (RAG)
-        - Vector Databases (FAISS)
-        - Embedding Models
-        - Large Language Models
-        - Streamlit
-        """
+        "## 📂 Upload Documents"
     )
-    st.markdown(
-        """
-        ### 🚀 Features
 
-        - 🎯 Candidate Match Score
-        - 📊 Skill Gap Analysis
-        - 💼 Interview Question Generation
-        - 🛣️ Personalized Learning Roadmap
-        """
-    )
-    st.markdown(
-        """
-        ### ⚙️ How It Works
+    st.write("")
 
-        1. Upload Resume
-        2. Upload Job Description
-        3. Click Analyze Candidate
-        4. Explore AI Insights
-        """
-    )
-    st.info(
-    """
-    🚀 Ready to Analyze
+    col1, col2 = st.columns(2)
 
-    Upload a Resume and Job Description from the sidebar
-    and let AI evaluate candidate-job fit.
-    """
-    )
-    st.markdown("---")
-    col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric(
-            "Resume Analysis",
-            "AI Powered"
+
+        upload_card(
+            "📄",
+            "Resume Upload",
+            "Upload candidate resume PDF"
         )
+
+        resume_file = st.file_uploader(
+            "Choose Resume",
+            type=["pdf"],
+            key="resume_upload"
+        )
+
+        if resume_file:
+
+            resume_uploaded = True
+
     with col2:
-        st.metric(
-            "Skill Gap",
-            "Detected"
-        )
-    with col3:
-        st.metric(
-            "Interview Prep",
-            "Generated"
-        )
-    with col4:
-        st.metric(
-            "Roadmap",
-            "Personalized"
+
+        upload_card(
+            "📋",
+            "Job Description Upload",
+            "Upload target job description PDF"
         )
 
-    st.markdown("---")
-    st.subheader("🛠 Technology Stack")
-    tech1, tech2, tech3, tech4 = st.columns(4)
-    with tech1:
-        st.metric("Vector DB", "FAISS")
-    with tech2:
-        st.metric("LLM", "Groq")
-    with tech3:
-        st.metric("Embeddings", "BGE")
-    with tech4:
-        st.metric("Framework", "Streamlit")
-
-# Resume analysis page
-elif page == "📄 Resume Analysis":
-    st.subheader("📄 Resume Analysis")
-    if st.session_state.results:
-        results = (
-            st.session_state.results
+        jd_file = st.file_uploader(
+            "Choose Job Description",
+            type=["pdf"],
+            key="jd_upload"
         )
-        kpi1, kpi2, kpi3 = st.columns(3)
-        with kpi1:
-            st.metric(
-                "Resume Analysis",
-                "Completed"
+
+        if jd_file:
+
+            jd_uploaded = True
+
+    st.write("")
+
+    # ANALYZE BUTTON
+    analyze = st.button(
+        "⚡ Analyze Candidate",
+        use_container_width=True
+    )
+
+    # ANALYSIS ENGINE
+    if analyze:
+
+        if not resume_file or not jd_file:
+
+            st.error(
+                "Please upload both Resume and Job Description."
             )
-        with kpi2:
-            st.metric(
-                "JD Analysis",
-                "Completed"
+
+        else:
+
+            resume_path = (
+                f"temp/{resume_file.name}"
             )
-        with kpi3:
-            st.metric(
-                "AI Evaluation",
-                "Generated"
+
+            jd_path = (
+                f"temp/{jd_file.name}"
             )
-        st.markdown("---")
-        with st.container(border = True):
-            st.markdown("### 📋 Analysis Status")
+
+            with open(
+                resume_path,
+                "wb"
+            ) as f:
+
+                f.write(
+                    resume_file.getbuffer()
+                )
+
+            with open(
+                jd_path,
+                "wb"
+            ) as f:
+
+                f.write(
+                    jd_file.getbuffer()
+                )
+
+            try:
+
+                with st.spinner(
+                    "🤖 CareerCopilot AI is analyzing candidate..."
+                ):
+
+                    copilot = CareerCopilot(
+                        resume_path,
+                        jd_path
+                    )
+
+                    results = (
+                        copilot.run_analysis()
+                    )
+
+                    st.session_state.results = (
+                        results
+                    )
+
+                    st.session_state.analysis_complete = (
+                        True
+                    )
+
+                st.success(
+                    """
+                    ✅ Analysis Completed Successfully!
+
+                    Navigate through the sidebar to explore:
+
+                    • Resume Analyzer
+
+                    • Skill Gap Analysis
+
+                    • Interview Preparation
+
+                    • Learning Roadmap
+                    """
+                )
+
+            except Exception as e:
+
+                st.error(
+                    f"Analysis Failed: {str(e)}"
+                )
+
+    st.write("")
+
+    # PLATFORM HIGHLIGHTS
+    st.markdown(
+        "## 🚀 Platform Highlights"
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    with c1:
+
+        kpi_card(
+            "🤖",
+            "AI Analysis"
+        )
+
+    with c2:
+
+        kpi_card(
+            "🎯",
+            "Skill Matching"
+        )
+
+    with c3:
+
+        kpi_card(
+            "💼",
+            "Interview Prep"
+        )
+
+    with c4:
+
+        kpi_card(
+            "🛣️",
+            "Roadmaps"
+        )
+
+    st.write("")
+
+    # CORE FEATURES
+    st.markdown(
+        "## ⭐ Core Features"
+    )
+
+    f1, f2 = st.columns(2)
+
+    with f1:
+
+        feature_card(
+            "📄",
+            "Resume Intelligence",
+            "Advanced AI powered resume evaluation and skill extraction."
+        )
+
+        st.write("")
+
+        feature_card(
+            "🎯",
+            "Skill Gap Analysis",
+            "Identify missing skills required for the target role."
+        )
+
+    with f2:
+
+        feature_card(
+            "💼",
+            "Interview Preparation",
+            "Generate technical, HR and scenario-based interview questions."
+        )
+
+        st.write("")
+
+        feature_card(
+            "🛣️",
+            "Learning Roadmap",
+            "Create personalised learning plans to bridge skill gaps."
+        )
+
+
+# RESUME ANALYZER PAGE
+elif page == "📄 Resume Analyzer":
+
+    st.title("📄 Resume Analyzer")
+
+    st.write("")
+
+    if not st.session_state.analysis_complete:
+
+        st.warning(
+            """
+            Please upload a Resume and Job Description
+            from the Dashboard page and run analysis first.
+            """
+        )
+
+    else:
+
+        results = st.session_state.results
+
+        # ANALYSIS STATUS
+        s1, s2, s3 = st.columns(3)
+
+        with s1:
+
             st.success(
+                "✅ Resume Processed"
+            )
+
+        with s2:
+
+            st.success(
+                "✅ JD Processed"
+            )
+
+        with s3:
+
+            st.success(
+                "✅ AI Analysis Generated"
+            )
+
+        st.write("")
+
+        # MATCH SCORE
+        st.markdown(
+            "## 🎯 Candidate Match Evaluation"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            match = re.search(
+                r'(\d+)',
+                results["match_score"]
+            )
+
+            if match:
+
+                score = int(
+                    match.group(1)
+                )
+
+                score_card(score)
+
+            st.markdown(
+                results["match_score"]
+            )
+
+        st.write("")
+
+        # SKILLS COMPARISON
+        st.markdown(
+            "## 🛠 Skills Comparison"
+        )
+
+        left_col, right_col = st.columns(2)
+
+        with left_col:
+
+            with st.container(
+                border=True
+            ):
+
+                st.markdown(
+                    "### 📄 Candidate Skills"
+                )
+
+                st.markdown(
+                    results["resume_skills"]
+                )
+
+        with right_col:
+
+            with st.container(
+                border=True
+            ):
+
+                st.markdown(
+                    "### 📋 Required Skills"
+                )
+
+                st.markdown(
+                    results["jd_skills"]
+                )
+
+        st.write("")
+
+        # AI EVALUATION
+        st.markdown(
+            "## 🤖 AI Evaluation"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            st.info(
                 """
-                Resume processed successfully.
-                Job Description analyzed successfully.
-                AI evaluation generated successfully.
+                Candidate profile has been successfully compared against the uploaded Job Description.
+
+                Review the match score, strengths, weaknesses and required skills before moving to the Skill Gap Analysis page.
                 """
             )
-        st.markdown("---")
-        with st.container(border = True):
-            st.subheader("📊 Analysis Overview")
-            st.markdown("### 🎯 Candidate Match Evaluation")
-            st.markdown(results["match_score"])
-        st.markdown("---")
 
-        col1, col2 = st.columns(2)
-        with col1:
-            with st.container(border = True):
-                st.markdown("### 📄 Candidate Skills")
-                st.markdown(results["resume_skills"])
-        with col2:
-            with st.container(border = True):
-                st.markdown("### 📋 Required Skills")
-                st.markdown(results["jd_skills"])
-    else:
+# SKILL GAP PAGE
+
+elif page == "🎯 Skill Gap":
+
+    st.title("🎯 Skill Gap Analysis")
+
+    st.write("")
+
+    if not st.session_state.analysis_complete:
+
         st.warning(
             """
             Please upload a Resume and Job Description
-            and click Analyze Candidate
+            from the Dashboard page and run analysis first.
             """
         )
 
-# Skill gap analysis page
-elif page == "🎯 Skill Gap Analysis":
-    st.subheader("🎯 Skill Gap Analysis")
-    st.caption(
-        """
-        Compare candidate skills against
-        job requirements and identify
-        improvement opportunities.
-        """
-    )
-    if st.session_state.results:
-        results = (st.session_state.results)
-        st.markdown(
-            """
-            Analyze the differences between the
-            candidate profile and job requirements.
-            """
-        )
-        st.markdown("---")
-        st.subheader(
-            "📊  Skill Gap Report"
-        )
-        with st.container(border = True):
-            st.markdown(results["skill_gap"])
     else:
+
+        results = st.session_state.results
+
+        st.markdown(
+            "## 📊 Skill Gap Report"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            st.markdown(
+                results["skill_gap"]
+            )
+
+        st.write("")
+
+        st.info(
+            """
+            This report highlights missing skills, strengths and areas that need improvement for better alignment with the target role.
+            """
+        )
+
+
+# INTERVIEW PREPARATION PAGE
+
+elif page == "💼 Interview Prep":
+
+    st.title("💼 Interview Preparation")
+
+    st.write("")
+
+    if not st.session_state.analysis_complete:
+
         st.warning(
             """
             Please upload a Resume and Job Description
-            and click Analyze Candidate.
+            from the Dashboard page and run analysis first.
             """
         )
 
-# Interview Preparation Page
-elif page == "💼 Interview Preparation":
-    st.subheader("💼 Interview Preparation")
-    st.caption(
-        """
-        Prepare for technical, scenario-based,
-        and HR interviews using AI-generated
-        questions.
-        """
-    )
-    if st.session_state.results:
-        results = (
-            st.session_state.results
-        )
-        st.markdown(
-            """
-            AI-generated interview questions
-            based on the candidate profile
-            and job requirements.
-            """
-        )
-        st.markdown("---")
-        questions = (results["interview_questions"])
+    else:
+
+        results = st.session_state.results
+
+        questions = results["interview_questions"]
+
         technical = ""
         scenario = ""
         hr = ""
+
         if "SCENARIO QUESTIONS" in questions:
-            parts = questions.split("SCENARIO QUESTIONS")
+
+            parts = questions.split(
+                "SCENARIO QUESTIONS"
+            )
+
             technical = parts[0]
+
             remaining = parts[1]
-        if "HR QUESTIONS" in remaining:
-            scenario, hr = remaining.split("HR QUESTIONS", 1)
-        with st.expander("💻 Technical Questions", expanded = True):
-            st.markdown(technical)
-        with st.expander("🧠 Scenario Questions", expanded = False):
-            st.markdown(scenario)
-        with st.expander("🙋 HR Questions", expanded = False):
-            st.markdown(hr)
-    else:
+
+            if "HR QUESTIONS" in remaining:
+
+                scenario, hr = remaining.split(
+                    "HR QUESTIONS",
+                    1
+                )
+
+        st.markdown(
+            "## 💻 Technical Questions"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            st.markdown(
+                technical
+            )
+
+        st.write("")
+
+        st.markdown(
+            "## 🧠 Scenario Questions"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            st.markdown(
+                scenario
+            )
+
+        st.write("")
+
+        st.markdown(
+            "## 🙋 HR Questions"
+        )
+
+        with st.container(
+            border=True
+        ):
+
+            st.markdown(
+                hr
+            )
+
+        st.write("")
+
+        st.info(
+            """
+            Practice these questions before attending interviews.
+
+            Focus on technical concepts, real-world scenarios and communication skills.
+            """
+        )
+
+
+# LEARNING ROADMAP PAGE
+elif page == "🛣 Learning Roadmap":
+
+    st.title("🛣 Learning Roadmap")
+
+    st.write("")
+
+    if not st.session_state.analysis_complete:
+
         st.warning(
             """
             Please upload a Resume and Job Description
-            and click Analyze Candidate.
+            from the Dashboard page and run analysis first.
             """
         )
 
-# Learning Roadmap page
-elif page == "🛣️ Learning Roadmap":
-    st.subheader("🛣️ Personalised Learning Roadmap")
-    st.caption(
-        """
-        AI-generated roadmap to improve
-        candidate-job alignment.
-        """
-    )
-    if st.session_state.results:
-        results = (st.session_state.results)
-        st.markdown(
-            """
-            AI-generated learning roadmap
-            designed to help the candidate
-            bridge skill gaps and improve
-            suitability for the target role.
-            """
-        )
-        st.markdown("---")
-        with st.container(border = True):
-            st.markdown("### 📚 Learning Roadmap")
-            st.markdown(results["roadmap"])
     else:
-        st.warning(
+
+        results = st.session_state.results
+
+        st.markdown(
+            "## 📚 Personalized Learning Roadmap"
+        )
+
+        st.write("")
+
+        with st.container(
+            border=True
+        ):
+
+            roadmap_text = results["roadmap"]
+
+            phases = roadmap_text.split("\n\n")
+
+            for phase in phases:
+
+                if phase.strip():
+
+                    st.success(
+                        f"📍 {phase.strip()}"
+                    )
+
+        st.write("")
+
+        st.success(
             """
-            Please upload a Resume and Jo Description
-            and click Analyze Candidate.
+            🚀 Roadmap Generated Successfully
+
+            Complete each milestone sequentially.
+
+            Focus on consistency rather than speed.
             """
         )
 
-# Footer
-st.markdown("---")
-st.caption(
-    """
-    CareerCopilot AI • Resume Intelligence Platform
+        st.write("")
 
-    Powered by RAG • FAISS • BGE Embeddings • Groq • Streamlit
-    """
-)
+        st.info(
+            """
+            Consistently completing the recommended learning path can significantly improve your profile match score over time.
+            """
+        )
+
+# FOOTER
+footer()
