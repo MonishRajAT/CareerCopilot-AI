@@ -2,7 +2,6 @@
 import streamlit as st
 import os
 import re
-
 from src.services.career_copilot import CareerCopilot
 from ui.styles import load_css
 from ui.components import (render_sidebar)
@@ -555,22 +554,113 @@ elif page == "🛣 Learning Roadmap":
 
         st.write("")
 
-        with st.container(
-            border=True
-        ):
+        roadmap_text = results["roadmap"]
 
-            roadmap_text = results["roadmap"]
+        # The generator returns four normalized WEEK sections.
+        # Render each week separately so long/raw LLM output does not become
+        # one large unstructured block.
+        week_sections = re.split(
+            r"(?im)(?=^WEEK [1-4]\s*$)",
+            roadmap_text.strip()
+        )
 
-            phases = roadmap_text.split("\n\n")
+        rendered_weeks = 0
 
-            for phase in phases:
+        for section in week_sections:
+            section = section.strip()
 
-                if phase.strip():
+            if not section:
+                continue
 
-                    st.success(
-                        f"📍 {phase.strip()}"
-                    )
+            heading_match = re.match(
+                r"(?is)^WEEK ([1-4])\s*\n(.*)$",
+                section
+            )
 
+            if not heading_match:
+                continue
+
+            week_number = heading_match.group(1)
+            content = heading_match.group(2).strip()
+
+            # Parse the predictable roadmap format into clean UI sections.
+            lines = [line.strip() for line in content.splitlines() if line.strip()]
+            focus = ""
+            objectives = []
+            resources = []
+            deliverable = []
+            current_section = None
+
+            for line in lines:
+                normalized = line.rstrip(":").strip().lower()
+
+                if normalized == "focus":
+                    current_section = "focus"
+                    continue
+                if normalized == "objectives":
+                    current_section = "objectives"
+                    continue
+                if normalized == "resources":
+                    current_section = "resources"
+                    continue
+                if normalized == "deliverable":
+                    current_section = "deliverable"
+                    continue
+
+                if line.lower().startswith("focus:"):
+                    focus = line.split(":", 1)[1].strip()
+                    current_section = "focus"
+                    continue
+
+                item = re.sub(r"^[-*•]\s*", "", line).strip()
+
+                if current_section == "focus":
+                    focus = item
+                elif current_section == "objectives":
+                    objectives.append(item)
+                elif current_section == "resources":
+                    resources.append(item)
+                elif current_section == "deliverable":
+                    deliverable.append(item)
+
+            st.markdown(f"### 📅 Week {week_number}")
+
+            with st.container(border=True):
+                if focus:
+                    st.markdown(f"**🎯 Focus:** {focus}")
+                    st.write("")
+
+                col_obj, col_res = st.columns(2)
+
+                with col_obj:
+                    st.markdown("**Objectives**")
+                    if objectives:
+                        for item in objectives:
+                            st.markdown(f"- {item}")
+                    else:
+                        st.caption("No objectives provided.")
+
+                with col_res:
+                    st.markdown("**Resources**")
+                    if resources:
+                        for item in resources:
+                            st.markdown(f"- {item}")
+                    else:
+                        st.caption("No resources provided.")
+
+                if deliverable:
+                    st.divider()
+                    st.markdown("**🚀 Deliverable**")
+                    for item in deliverable:
+                        st.markdown(f"- {item}")
+
+            rendered_weeks += 1
+            st.write("")
+
+        if rendered_weeks == 0:
+            st.warning(
+                "The roadmap could not be formatted correctly. Please run the analysis again."
+            )
         st.write("")
 
         st.success(

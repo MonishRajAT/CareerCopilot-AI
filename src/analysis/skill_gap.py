@@ -1,6 +1,5 @@
 from src.core.llm import get_llm_response
 
-
 class SkillGapAnalyzer:
     def analyze(
         self,
@@ -17,12 +16,15 @@ Resume Skills:
 Job Description Skills:
 {jd_skills}
 
-Provide:
+Return ONLY these three sections:
 
 1. Matching Skills
 2. Missing Skills
-3. Learning Recommendations
-4. Overall Suitability
+3. Overall Suitability
+
+Important:
+- Do NOT provide learning recommendations, courses, resources, study plans, or roadmap suggestions here.
+- Keep the analysis concise and focused on the actual skill gap.
 """
 
         return get_llm_response(prompt)
