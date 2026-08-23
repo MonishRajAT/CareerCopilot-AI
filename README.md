@@ -1,323 +1,372 @@
 # 🚀 CareerCopilot AI
 
-### AI-Powered Career Intelligence Platform
+### AI-Powered Resume & Career Intelligence Platform
 
-CareerCopilot AI is an end-to-end AI career assistant that analyzes resumes against job descriptions using Retrieval-Augmented Generation (RAG), Vector Search, OCR, and Large Language Models.
+CareerCopilot AI is an AI-powered career intelligence platform that analyzes a candidate's **resume against a job description** and provides personalized insights to help them prepare for their target role.
 
-The platform helps candidates understand their job readiness, identify missing skills, prepare for interviews, and generate personalized learning roadmaps to improve employability.
-
----
-
-## 🌟 Key Features
-
-### 📄 Resume Intelligence
-
-* Extract candidate skills, technologies, and qualifications
-* Analyze project experience and technical background
-* Generate structured candidate profile insights
-
-### 🎯 Candidate Match Evaluation
-
-* Compare resume against target Job Description
-* Generate AI-powered compatibility score
-* Highlight strengths and weaknesses
-* Provide hiring suitability analysis
-
-### 🔍 Skill Gap Analysis
-
-* Identify missing technical skills
-* Detect knowledge gaps
-* Recommend improvement areas
-* Generate actionable career guidance
-
-### 💼 Interview Preparation
-
-Generate personalized interview questions:
-
-* Technical Questions
-* Scenario-Based Questions
-* HR Questions
-* Role-Specific Questions
-
-### 🛣️ Learning Roadmap Generator
-
-Create customized upskilling plans:
-
-* Weekly learning roadmap
-* Skill-focused milestones
-* Technology learning sequence
-* Career growth recommendations
-
-### 📑 OCR-Powered Document Processing
-
-Supports:
-
-* Text PDFs
-* Scanned Resumes
-* Image-Based Job Descriptions
-* Brochure Style Documents
+It uses **RAG, embeddings, semantic search, OCR, and LLMs** to generate meaningful career insights instead of relying only on simple keyword matching.
 
 ---
 
-# 🏗️ System Architecture
+## ✨ Features
 
+- 📄 Resume Analysis
+- 🎯 Resume–Job Description Match Analysis
+- 🔍 Skill Gap Analysis
+- 💼 AI-Generated Interview Questions
+- 🛣️ Personalized Career & Learning Roadmap
+- 📑 PDF Document Processing
+- 🔎 OCR Support for scanned documents
+- 🧠 RAG-based contextual analysis
+- 🔢 Semantic similarity using embeddings and FAISS
+- 🤖 LLM-powered career insights
+
+---
+
+## 🧠 How It Works
+
+```text
 Resume PDF + Job Description PDF
+                ↓
+        Document Extraction
+                ↓
+          OCR if required
+                ↓
+          Text Chunking
+                ↓
+        BGE Embeddings
+                ↓
+        FAISS Vector Search
+                ↓
+       Relevant Context
+                ↓
+          Groq LLM
+                ↓
+       CareerCopilot Engine
+                ↓
+     Resume & Career Insights
+```
 
-↓
+The system generates:
 
-Document Extraction
-
-(PyPDF + OCR Fallback)
-
-↓
-
-Text Chunking
-
-↓
-
-BGE Embeddings
-
-↓
-
-FAISS Vector Database
-
-↓
-
-Semantic Retrieval
-
-↓
-
-Groq LLM
-
-↓
-
-Career Intelligence Engine
-
-↓
-
-Streamlit Dashboard
-
-↓
-
-Candidate Insights & Recommendations
+```text
+Resume Skills
+Job Description Skills
+Skill Gap Analysis
+Match Score
+Interview Questions
+Personalized Roadmap
+```
 
 ---
 
-# 🧠 AI Components
+## 🛠️ Tech Stack
 
-### Retrieval-Augmented Generation (RAG)
+### AI / ML
+- Python
+- Machine Learning
+- Retrieval-Augmented Generation (RAG)
+- LangChain
+- Sentence Transformers
+- BGE Embeddings
+- FAISS
+- Groq LLM
 
-Uses semantic retrieval to fetch the most relevant resume and job description context before generating insights.
+### Document Processing
+- PyPDF
+- PyMuPDF
+- Tesseract OCR
 
-### Vector Search
+### Backend
+- FastAPI
+- Pydantic
+- Uvicorn
 
-* BAAI BGE Embeddings
-* FAISS Vector Store
-* Similarity-Based Retrieval
+### Frontend
+- HTML5
+- CSS3
+- JavaScript
+- Marked.js
+- DOMPurify
 
-### Large Language Model
+### Original UI
+- Streamlit
 
-* Groq LLM
-* Context-Aware Analysis
-* Structured Output Generation
-
-### OCR Pipeline
-
-* Tesseract OCR
-* PyMuPDF
-* Automatic fallback for scanned PDFs
-
----
-
-# 🛠️ Tech Stack
-
-## AI / Machine Learning
-
-* Retrieval-Augmented Generation (RAG)
-* BAAI BGE Embeddings
-* FAISS
-* Groq LLM
-
-## Document Processing
-
-* PyPDF
-* PyMuPDF
-* Tesseract OCR
-
-## Frontend
-
-* Streamlit
-* Custom CSS
-* Interactive Dashboard UI
-
-## Backend
-
-* Python
-
-## Core Libraries
-
-* LangChain
-* Sentence Transformers
-* FAISS
-* Streamlit
-* PyMuPDF
-* Tesseract OCR
+### Development
+- uv
+- Git
+- GitHub
+- VS Code
 
 ---
 
-# 📂 Project Structure
+## 🏗️ Project Architecture
+
+CareerCopilot AI currently has two interfaces built on top of the same core AI functionality.
+
+```text
+                 CareerCopilot AI
+                        │
+          ┌─────────────┴─────────────┐
+          │                           │
+    Streamlit UI              FastAPI Backend
+          │                           │
+          │                    HTML/CSS/JS UI
+          │                           │
+          └─────────────┬─────────────┘
+                        │
+                        ▼
+              CareerCopilot Engine
+                        │
+          ┌─────────────┼─────────────┐
+          │             │             │
+         RAG        Embeddings      LLM
+          │             │             │
+          ▼             ▼             ▼
+       FAISS        BGE Models     Groq
+```
+
+The **Streamlit version** is the original working interface, while the **FastAPI + HTML/CSS/JavaScript version** is the newer API-based architecture for production-oriented deployment.
+
+---
+
+## 📂 Project Structure
 
 ```text
 CareerCopilot-AI/
-
-├── app.py
 │
-├── ui/
-│   ├── styles.py
-│   ├── cards.py
-│   ├── charts.py
-│   ├── sections.py
-│   └── components.py
+├── backend/
+│   ├── main.py
+│   ├── schemas.py
+│   └── routes/
+│       └── analysis.py
+│
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── components.css
+│   │   └── responsive.css
+│   └── js/
+│       ├── api.js
+│       ├── app.js
+│       ├── dashboard.js
+│       ├── interview.js
+│       ├── roadmap.js
+│       ├── skill-gap.js
+│       ├── upload.js
+│       ├── state.js
+│       ├── icons.js
+│       └── markdown-parser.js
 │
 ├── src/
-│   ├── core/
-│   ├── analysis/
-│   ├── generation/
-│   └── services/
-│
+├── config/
 ├── data/
-│   ├── resumes/
-│   └── jobs/
-│
-├── temp/
-│
-├── requirements.txt
+├── app.py
 ├── pyproject.toml
-├── README.md
-└── uv.lock
+├── uv.lock
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-# 🚀 Installation
+## 🔌 FastAPI Endpoints
 
-## Clone Repository
+### Health Check
+
+```http
+GET /api/v1/health
+```
+
+### Resume & JD Analysis
+
+```http
+POST /api/v1/analyze
+```
+
+Request:
+
+```text
+multipart/form-data
+
+resume: PDF
+job_description: PDF
+```
+
+Response:
+
+```json
+{
+  "status": "success",
+  "message": "Candidate analysis completed successfully.",
+  "data": {
+    "resume_skills": "...",
+    "jd_skills": "...",
+    "skill_gap": "...",
+    "match_score": "...",
+    "interview_questions": "...",
+    "roadmap": "..."
+  }
+}
+```
+
+Swagger UI:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## 🚀 Run Locally
+
+### 1. Clone
 
 ```bash
-git clone https://github.com/your-username/CareerCopilot-AI.git
-
+git clone https://github.com/YOUR_USERNAME/CareerCopilot-AI.git
 cd CareerCopilot-AI
 ```
 
-## Create Virtual Environment
+### 2. Create environment
 
 ```bash
 uv venv
 ```
 
-## Activate Environment
-
-### Windows
-
-```bash
-.venv\Scripts\activate
+**Windows**
+```powershell
+.venv\Scriptsctivate
 ```
 
-### Linux / Mac
-
+**Linux / macOS**
 ```bash
 source .venv/bin/activate
 ```
 
-## Install Dependencies
+### 3. Install dependencies
 
 ```bash
 uv sync
 ```
 
-## Run Application
+### 4. Configure environment
+
+Create `.env`:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+Never commit `.env` or API keys to GitHub.
+
+---
+
+## ▶️ Streamlit Version
+
+The original Streamlit application is still available:
 
 ```bash
-streamlit run app.py
+uv run streamlit run app.py
 ```
 
 ---
 
-# 🎯 Platform Workflow
+## ▶️ FastAPI + Frontend Version
 
-1. Upload Resume PDF
-2. Upload Job Description PDF
-3. Run AI Analysis
-4. Review Match Evaluation
-5. Explore Skill Gap Report
-6. Practice Interview Questions
-7. Follow Learning Roadmap
+Start the backend:
 
----
+```bash
+uv run uvicorn backend.main:app --reload
+```
 
-# 📊 Output Modules
+Backend:
 
-### Resume Analyzer
+```text
+http://127.0.0.1:8000
+```
 
-* Candidate Skills
-* Required Skills
-* Match Evaluation
-* AI Recommendations
+Serve the frontend:
 
-### Skill Gap Analysis
+```bash
+python -m http.server 5500 --directory frontend
+```
 
-* Matching Skills
-* Missing Skills
-* Improvement Areas
+Open:
 
-### Interview Preparation
-
-* Technical Questions
-* Scenario Questions
-* HR Questions
-
-### Learning Roadmap
-
-* Personalized Learning Plan
-* Career Growth Path
-* Weekly Milestones
+```text
+http://127.0.0.1:5500
+```
 
 ---
 
-# 🔮 Future Enhancements
+## 🔐 Security
 
-* PDF Report Export
-* Resume Builder
-* Multi-JD Comparison
-* ATS Compatibility Analysis
-* Job Recommendation Engine
-* User Authentication
-* Cloud Database Integration
-* Career Progress Tracking
-
----
-
-# 🏆 Project Highlights
-
-* Built a complete AI Career Intelligence Platform
-* Implemented Retrieval-Augmented Generation (RAG)
-* Developed semantic search using FAISS
-* Integrated Groq LLM for career analysis
-* Added OCR support for scanned documents
-* Designed a professional Streamlit dashboard
-* Generated interview questions and learning roadmaps dynamically
-* Created an end-to-end AI-powered career assistant
-
-# Working on FastAPI migration.
+- API keys are stored server-side
+- `.env` is excluded from Git
+- Frontend never directly accesses Groq
+- Uploaded files are validated
+- API responses are validated using Pydantic
+- LLM-generated Markdown is sanitized before rendering
+- Backend errors are handled without exposing sensitive internal details
 
 ---
 
-# 👨‍💻 Author
+## 📌 Current Status
+
+```text
+AI / RAG Pipeline          ✅
+Resume Analysis            ✅
+Skill Gap Analysis         ✅
+Match Score                ✅
+Interview Questions        ✅
+Career Roadmap             ✅
+OCR Support                ✅
+FAISS Semantic Search      ✅
+Groq LLM Integration       ✅
+Streamlit Application      ✅
+FastAPI Backend            ✅
+HTML/CSS/JS Frontend       ✅
+API Documentation          ✅
+Local End-to-End Testing   ✅
+GitHub                     🔄
+Production Deployment      ⏳
+```
+
+---
+
+## 🔮 Future Improvements
+
+- 🌐 Production deployment
+- 🔐 User authentication
+- 📊 Career analytics dashboard
+- 📄 Downloadable career reports
+- 🎯 ATS optimization
+- 🔄 Multiple job-description comparison
+- 💼 Job recommendation system
+- 📈 Career progress tracking
+
+---
+
+## 👨‍💻 Author
 
 **Monish Raj A T**
 
-B.Tech Artificial Intelligence & Machine Learning
-
+B.Tech — Artificial Intelligence & Machine Learning  
 University Visvesvaraya College of Engineering (UVCE)
 
-Passionate about AI, Machine Learning, RAG Systems, LLM Applications, and Intelligent Career Platforms.
+---
+
+## ⭐ Support
+
+If you find CareerCopilot AI interesting, consider giving the repository a ⭐ on GitHub.
+
+---
+
+<p align="center">
+
+### 🚀 CareerCopilot AI
+
+**Resume → Analysis → Skill Gaps → Interview Preparation → Career Roadmap**
+
+</p>
