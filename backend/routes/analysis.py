@@ -2,7 +2,6 @@ import os
 import shutil
 import tempfile
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from src.services.career_copilot import CareerCopilot
 from backend.schemas import AnalysisResponse
 
 router = APIRouter(
@@ -88,6 +87,7 @@ async def analyze_candidate(
         )
 
         # Existing AI engine — unchanged
+        from src.services.career_copilot import CareerCopilot
         copilot = CareerCopilot(
             resume_path,
             jd_path,
