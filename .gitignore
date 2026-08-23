@@ -1,14 +1,81 @@
-.venv/
-temp/
+# Python
 
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+
+.venv/
+venv/
+env/
+ENV/
+
+# Environment / Secrets
 
 .env
+.env.*
+!.env.example
 
-data/resumes/
-data/jds/
+# IDE / Editors
 
-.faiss
+.vscode/
+.idea/
+
+# Jupyter
+
+.ipynb_checkpoints/
+
+# OS Files
 
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+
+*.log
+logs/
+
+# Temporary Files
+
+tmp/
+temp/
+*.tmp
+
+# Uploaded User Files
+
+uploads/
+uploaded_files/
+
+# Generated / Runtime Files
+
+*.pkl
+*.pickle
+*.joblib
+
+
+# Local Database Files
+
+*.db
+*.sqlite
+*.sqlite3
+
+# Build / Distribution
+
+build/
+dist/
+*.egg-info/
+
+# ZIP / Archive Files
+
+*.zip
+
+# Frontend Dependencies
+
+node_modules/
+
+# Local Deployment / Platform
+
+.vercel/

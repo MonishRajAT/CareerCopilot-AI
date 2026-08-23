@@ -1,0 +1,91 @@
+/* =========================================================
+   CareerCopilot AI — Responsive
+   ========================================================= */
+
+/* ---- Tablet ---- */
+@media (max-width: 1024px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .dial-card { position: static; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+
+  #app-shell { grid-template-columns: 76px 1fr; }
+  .brand-name, .brand-tag, .nav-label, .nav-item span:not(.badge-dot), .settings-btn span, .status-pill span {
+    display: none;
+  }
+  .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+  .nav-item, .settings-btn { justify-content: center; padding: 10px; }
+  .nav-item[aria-current="page"]::before { left: -8px; }
+  .status-pill { justify-content: center; }
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 720px) {
+  #app-shell { display: block; }
+
+  .sidebar { display: none; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-4);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar .brand { padding: 0; }
+  .topbar .brand-mark { width: 28px; height: 28px; }
+  .topbar .brand-mark svg { width: 15px; height: 15px; }
+  .topbar .brand-name { font-size: 14px; }
+
+  .main { padding: var(--space-4) var(--space-4) calc(var(--space-8) + 56px); }
+
+  .hero-title { font-size: 30px; }
+  .hero { margin-top: var(--space-5); }
+
+  .upload-grid { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .cta-row { flex-direction: column; }
+  .cta-row .btn { width: 100%; }
+
+  .page-header { flex-direction: column; }
+
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    z-index: 60;
+    padding: 6px var(--space-2);
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 6px 2px;
+    border-radius: var(--radius-sm);
+  }
+  .bottom-nav-item svg { width: 19px; height: 19px; }
+  .bottom-nav-item[aria-current="page"] { color: var(--primary); }
+  .bottom-nav-item[disabled] { opacity: 0.35; }
+
+  .toast-stack { left: var(--space-3); right: var(--space-3); max-width: none; top: var(--space-3); }
+
+  .dial-wrap { width: 168px; height: 168px; }
+  .dial-score { font-size: 34px; }
+}

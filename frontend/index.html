@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareerCopilot AI — Resume &amp; Job Match Intelligence</title>
+<meta name="description" content="Compare your resume against any job description, uncover skill gaps, and get an AI-built preparation roadmap." />
+
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+
+<!-- Markdown rendering + sanitization (loaded from CDN, no build step) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js" defer></script>
+</head>
+<body>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<!-- Mobile top bar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><span data-icon="logo"></span></div>
+    <span class="brand-name">CareerCopilot</span>
+  </div>
+  <span class="status-pill" id="status-pill-mobile">
+    <span class="status-dot checking" id="status-dot-mobile"></span>
+  </span>
+</header>
+
+<div id="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span data-icon="logo"></span></div>
+      <div>
+        <span class="brand-name">CareerCopilot</span>
+        <span class="brand-tag">AI Career Intelligence</span>
+      </div>
+    </div>
+
+    <nav class="nav-group" id="nav-group" aria-label="Primary">
+      <span class="nav-label">Analysis</span>
+      <button class="nav-item" data-view="dashboard" aria-current="false" disabled>
+        <span data-icon="dashboard"></span><span>Dashboard</span>
+        <span class="badge-dot" id="dot-dashboard"></span>
+      </button>
+      <button class="nav-item" data-view="skill-gap" aria-current="false" disabled>
+        <span data-icon="gap"></span><span>Skill Gap</span>
+      </button>
+      <button class="nav-item" data-view="interview" aria-current="false" disabled>
+        <span data-icon="interview"></span><span>Interview</span>
+      </button>
+      <button class="nav-item" data-view="roadmap" aria-current="false" disabled>
+        <span data-icon="roadmap"></span><span>Roadmap</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+      <button class="settings-btn" id="settings-btn">
+        <span data-icon="settings"></span><span>Settings</span>
+      </button>
+      <div class="status-pill">
+        <span class="status-dot checking" id="status-dot"></span>
+        <span id="status-text">Checking backend…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+
+    <!-- Upload / landing view -->
+    <section class="view" id="view-upload">
+      <div class="landing-wrap" id="upload-root"></div>
+    </section>
+
+    <!-- Analysis in progress -->
+    <section class="view" id="view-analyzing" hidden>
+      <div class="analysis-panel">
+        <div class="pulse-orb"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="core"></span></div>
+        <h2 class="analysis-title">Analyzing your fit</h2>
+        <p class="analysis-sub">CareerCopilot is comparing your resume with the job description. This usually takes under a minute.</p>
+        <div class="step-list" id="step-list"></div>
+        <p class="analysis-note">Keep this tab open — you'll be taken to your results automatically.</p>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard" hidden>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-desc">Your resume-to-role match, at a glance.</p>
+        </div>
+        <div class="header-meta">
+          <button class="btn btn-secondary" id="reanalyze-btn"><span data-icon="refresh"></span><span>New analysis</span></button>
+        </div>
+      </div>
+      <div id="dashboard-root"></div>
+    </section>
+
+    <!-- Skill gap -->
+    <section class="view" id="view-skill-gap" hidden>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Skill Gap</h1>
+          <p class="page-desc">Where your resume aligns with the role, and where it doesn't yet.</p>
+        </div>
+      </div>
+      <div id="skill-gap-root"></div>
+    </section>
+
+    <!-- Interview -->
+    <section class="view" id="view-interview" hidden>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Interview Prep</h1>
+          <p class="page-desc">Likely questions for this role, grouped by category.</p>
+        </div>
+      </div>
+      <div id="interview-root"></div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="view" id="view-roadmap" hidden>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Roadmap</h1>
+          <p class="page-desc">A personalized, week-by-week plan to close your skill gaps.</p>
+        </div>
+      </div>
+      <div id="roadmap-root"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="bottom-nav" id="bottom-nav" aria-label="Primary">
+  <button class="bottom-nav-item" data-view="dashboard" disabled><span data-icon="dashboard"></span><span>Dashboard</span></button>
+  <button class="bottom-nav-item" data-view="skill-gap" disabled><span data-icon="gap"></span><span>Skill Gap</span></button>
+  <button class="bottom-nav-item" data-view="interview" disabled><span data-icon="interview"></span><span>Interview</span></button>
+  <button class="bottom-nav-item" data-view="roadmap" disabled><span data-icon="roadmap"></span><span>Roadmap</span></button>
+</nav>
+
+<script src="js/icons.js"></script>
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/markdown-parser.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/skill-gap.js"></script>
+<script src="js/interview.js"></script>
+<script src="js/roadmap.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
